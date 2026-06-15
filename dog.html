@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawfect - Cute Dog Finder</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0c0b10;
+            --panel-bg: rgba(22, 20, 30, 0.7);
+            --primary-accent: #ff6b81;
+            --secondary-accent: #a55eea;
+            --text-main: #f3f3f6;
+            --text-muted: #8c8b9b;
+            --card-border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(255, 107, 129, 0.12) 0px, transparent 40%),
+                radial-gradient(at 90% 80%, rgba(165, 94, 234, 0.12) 0px, transparent 40%);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--panel-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 107, 129, 0.08);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo i {
+            font-size: 1.4rem;
+            color: var(--primary-accent);
+            -webkit-text-fill-color: initial;
+        }
+
+        /* Filter Selector */
+        .selector-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            padding-left: 4px;
+        }
+
+        .breed-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            font-family: inherit;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .breed-select:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 10px rgba(255, 107, 129, 0.25);
+        }
+
+        /* Image Display Card */
+        .image-frame {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.4s ease, transform 0.5s ease;
+        }
+
+        .image-frame img.loaded {
+            opacity: 1;
+        }
+
+        .image-frame img:hover {
+            transform: scale(1.04);
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #181622 25%, #252233 50%, #181622 75%);
+            background-size: 200% 100%;
+            animation: loadingGrid 1.5s infinite linear;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: var(--text-muted);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .skeleton i {
+            font-size: 2.5rem;
+            animation: bouncePaw 1s infinite alternate;
+        }
+
+        @keyframes loadingGrid {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        @keyframes bouncePaw {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-10px) scale(1.1); }
+        }
+
+        /* Dog info tags overlays */
+        .info-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+            padding: 20px 15px 15px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 3;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .info-overlay.show {
+            opacity: 1;
+        }
+
+        .breed-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            letter-spacing: 0.5px;
+            max-width: 75%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .like-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .like-btn i {
+            color: #fff;
+            font-size: 1.1rem;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .like-btn:hover {
+            background: var(--primary-accent);
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 12px var(--primary-accent);
+        }
+
+        .like-btn:hover i {
+            transform: scale(1.2);
+        }
+
+        .like-btn.liked {
+            background: var(--primary-accent);
+            border-color: var(--primary-accent);
+        }
+        
+        .like-btn.liked i {
+            color: #fff;
+            animation: popHeart 0.3s ease;
+        }
+
+        @keyframes popHeart {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+
+        /* Action Buttons */
+        .btn-panel {
+            display: flex;
+            gap: 10px;
+        }
+
+        .fetch-btn {
+            flex-grow: 1;
+            background: linear-gradient(135deg, var(--primary-accent) 0%, var(--secondary-accent) 100%);
+            border: none;
+            outline: none;
+            padding: 12px 20px;
+            border-radius: 14px;
+            color: #fff;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(255, 107, 129, 0.25);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .fetch-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 129, 0.4);
+        }
+
+        .fetch-btn:active {
+            transform: translateY(1px);
+        }
+
+        .fetch-btn i.spinning {
+            animation: spin 1s infinite linear;
+        }
+
+        /* Favorites Drawer section */
+        .favorites-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fav-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .fav-count {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+        }
+
+        .fav-gallery {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 5px 0 10px 0;
+            height: 90px;
+            scrollbar-width: thin;
+        }
+
+        .fav-gallery::-webkit-scrollbar {
+            height: 4px;
+        }
+        .fav-gallery::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .gallery-empty {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 60px;
+        }
+
+        .fav-thumbnail {
+            width: 65px;
+            height: 65px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .fav-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .fav-thumbnail:hover {
+            transform: scale(1.05);
+            border-color: var(--primary-accent);
+        }
+
+        .fav-thumbnail:hover img {
+            transform: scale(1.1);
+        }
+
+        .fav-thumbnail .delete-thumb {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0, 0, 0, 0.75);
+            border: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .fav-thumbnail:hover .delete-thumb {
+            opacity: 1;
+        }
+
+        .fav-thumbnail .delete-thumb:hover {
+            background: var(--primary-accent);
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="header">
+            <h1 class="logo"><i class="fa-solid fa-paw"></i> Pawfect</h1>
+        </div>
+
+        <div class="selector-box">
+            <label for="breedDropdown">Choose Breed Category</label>
+            <select class="breed-select" id="breedDropdown" onchange="breedChanged()">
+                <option value="random">🌟 Random Breed</option>
+                <option value="husky">Husky</option>
+                <option value="beagle">Beagle</option>
+                <option value="pug">Pug</option>
+                <option value="retriever/golden">Golden Retriever</option>
+                <option value="poodle">Poodle</option>
+                <option value="corgi">Corgi</option>
+                <option value="boxer">Boxer</option>
+                <option value="germanshepherd">German Shepherd</option>
+            </select>
+        </div>
+
+        <!-- Image Viewer Card -->
+        <div class="image-frame">
+            <div class="skeleton" id="skeleton">
+                <i class="fa-solid fa-bone"></i>
+                <span>Fetching cuteness...</span>
+            </div>
+
+            <img id="dogImage" src="" alt="Dog Image" onload="imageLoaded()" onerror="imageError()">
+
+            <div class="info-overlay" id="infoOverlay">
+                <div class="breed-title" id="breedDisplay">Cute Pup</div>
+                <button class="like-btn" id="likeBtn" onclick="toggleFavorite()" title="Save to Favorites">
+                    <i class="fa-solid fa-heart"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Action Panel -->
+        <div class="btn-panel">
+            <button class="fetch-btn" onclick="getDog()" id="fetchBtn">
+                <i class="fa-solid fa-wand-magic-sparkles" id="btnIcon"></i> <span>Show Dog</span>
+            </button>
+        </div>
+
+        <!-- Favorites Section -->
+        <div class="favorites-section">
+            <div class="fav-title">
+                <span><i class="fa-solid fa-circle-heart" style="color: var(--primary-accent)"></i> My Favorites</span>
+                <span class="fav-count" id="favCount">0</span>
+            </div>
+            <div class="fav-gallery" id="favGallery">
+                <div class="gallery-empty">No favorites yet. Heart a dog to save it!</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Web Audio synthesized sound
+        let audioCtx;
+        function playSound(type) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'love') {
+                // Happy chord
+                [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.05);
+                    g.gain.setValueAtTime(0.03, audioCtx.currentTime + idx * 0.05);
+                    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.05 + 0.3);
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.start(audioCtx.currentTime + idx * 0.05);
+                    o.stop(audioCtx.currentTime + idx * 0.05 + 0.35);
+                });
+            }
+        }
+
+        let currentDogUrl = "";
+        let currentBreed = "";
+        let favorites = [];
+
+        // Load Favorites from LocalStorage on mount
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('pawfect_favs');
+            if (saved) {
+                try {
+                    favorites = JSON.parse(saved);
+                } catch(e) {
+                    favorites = [];
+                }
+            }
+            updateFavoritesUI();
+            getDog(); // fetch first dog
+        });
+
+        // Trigger loading screen
+        function startLoading() {
+            const skeleton = document.getElementById('skeleton');
+            const dogImage = document.getElementById('dogImage');
+            const infoOverlay = document.getElementById('infoOverlay');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const btnIcon = document.getElementById('btnIcon');
+
+            skeleton.style.display = 'flex';
+            dogImage.classList.remove('loaded');
+            infoOverlay.classList.remove('show');
+            fetchBtn.disabled = true;
+            btnIcon.className = 'fa-solid fa-spinner spinning';
+        }
+
+        // Trigger on image load finish
+        function imageLoaded() {
+            const skeleton = document.getElementById('skeleton');
+            const dogImage = document.getElementById('dogImage');
+            const infoOverlay = document.getElementById('infoOverlay');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const btnIcon = document.getElementById('btnIcon');
+
+            skeleton.style.display = 'none';
+            dogImage.classList.add('loaded');
+            infoOverlay.classList.add('show');
+            fetchBtn.disabled = false;
+            btnIcon.className = 'fa-solid fa-wand-magic-sparkles';
+            
+            // Check if current dog is liked already
+            const isLiked = favorites.some(fav => fav.url === currentDogUrl);
+            const likeBtn = document.getElementById('likeBtn');
+            if (isLiked) {
+                likeBtn.classList.add('liked');
+            } else {
+                likeBtn.classList.remove('liked');
+            }
+        }
+
+        function imageError() {
+            document.getElementById('skeleton').querySelector('span').innerText = "Load failed. Trying again...";
+            getDog();
+        }
+
+        function breedChanged() {
+            playSound('click');
+            getDog();
+        }
+
+        // Fetch API
+        async function getDog() {
+            startLoading();
+            const breedSelect = document.getElementById('breedDropdown').value;
+            let url = "https://dog.ceo/api/breeds/image/random";
+            
+            if (breedSelect !== 'random') {
+                url = `https://dog.ceo/api/breed/${breedSelect}/images/random`;
+            }
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    currentDogUrl = data.message;
+                    currentBreed = parseBreedFromUrl(data.message);
+                    
+                    document.getElementById("breedDisplay").innerText = currentBreed;
+                    document.getElementById("dogImage").src = currentDogUrl;
+                } else {
+                    throw new Error("Failed response");
+                }
+            } catch(e) {
+                console.error(e);
+                // Fallback to general random
+                document.getElementById('breedDropdown').value = 'random';
+                setTimeout(getDog, 1000);
+            }
+        }
+
+        // Parse Breed Name cleanly
+        function parseBreedFromUrl(url) {
+            try {
+                // Format: https://images.dog.ceo/breeds/terrier-irish/n02093991_403.jpg
+                const parts = url.split('/breeds/');
+                if (parts.length > 1) {
+                    const breedPart = parts[1].split('/')[0];
+                    // breedPart could be "terrier-irish" or "husky"
+                    const subParts = breedPart.split('-');
+                    // Capitalize each and reverse if they are sub-breeds (e.g. terrier-irish -> Irish Terrier)
+                    const capitalized = subParts.map(word => word.charAt(0).toUpperCase() + word.slice(1));
+                    if (capitalized.length > 1) {
+                        // Display sub-breed helper (e.g., Golden Retriever, Irish Terrier)
+                        return capitalized.reverse().join(' ');
+                    }
+                    return capitalized[0];
+                }
+            } catch(e) {}
+            return "Cute Pup";
+        }
+
+        // Favorites Operations
+        function toggleFavorite() {
+            const likeBtn = document.getElementById('likeBtn');
+            const isLiked = favorites.some(fav => fav.url === currentDogUrl);
+            
+            if (isLiked) {
+                // Unlike
+                favorites = favorites.filter(fav => fav.url !== currentDogUrl);
+                likeBtn.classList.remove('liked');
+                playSound('click');
+            } else {
+                // Like
+                favorites.unshift({
+                    url: currentDogUrl,
+                    breed: currentBreed
+                });
+                likeBtn.classList.add('liked');
+                playSound('love');
+            }
+            
+            localStorage.setItem('pawfect_favs', JSON.stringify(favorites));
+            updateFavoritesUI();
+        }
+
+        function removeFavorite(url, event) {
+            if (event) event.stopPropagation(); // prevent viewing
+            favorites = favorites.filter(fav => fav.url !== url);
+            localStorage.setItem('pawfect_favs', JSON.stringify(favorites));
+            
+            if (currentDogUrl === url) {
+                document.getElementById('likeBtn').classList.remove('liked');
+            }
+            playSound('click');
+            updateFavoritesUI();
+        }
+
+        function viewFavorite(url, breed) {
+            playSound('click');
+            startLoading();
+            currentDogUrl = url;
+            currentBreed = breed;
+            document.getElementById("breedDisplay").innerText = breed;
+            document.getElementById("dogImage").src = url;
+        }
+
+        function updateFavoritesUI() {
+            const gallery = document.getElementById('favGallery');
+            const countLabel = document.getElementById('favCount');
+            
+            countLabel.innerText = favorites.length;
+            
+            if (favorites.length === 0) {
+                gallery.innerHTML = '<div class="gallery-empty">No favorites yet. Heart a dog to save it!</div>';
+                return;
+            }
+
+            gallery.innerHTML = favorites.map(fav => `
+                <div class="fav-thumbnail" onclick="viewFavorite('${fav.url}', '${fav.breed}')" title="${fav.breed}">
+                    <img src="${fav.url}" alt="${fav.breed}">
+                    <button class="delete-thumb" onclick="removeFavorite('${fav.url}', event)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

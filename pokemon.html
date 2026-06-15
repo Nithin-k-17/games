@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokeClash - Ultimate Battle Arena</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #07070c;
+            --panel-bg: rgba(18, 18, 30, 0.75);
+            --border-glow: rgba(138, 43, 226, 0.3);
+            --primary: #29a3ef;
+            --text-main: #f0f0f8;
+            --text-muted: #8e8ea8;
+            --fire-color: #ff4d4d;
+            --water-color: #3399ff;
+            --grass-color: #2ec4b6;
+            --electric-color: #ffd166;
+            --psychic-color: #ff007f;
+            --neutral-color: #a8dadc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(30, 10, 50, 0.3) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(10, 30, 50, 0.3) 0px, transparent 50%);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(41, 163, 239, 0.6), 0 0 20px rgba(138, 43, 226, 0.4);
+            font-weight: 900;
+        }
+
+        h1 span {
+            color: var(--primary);
+        }
+
+        .window {
+            width: 100%;
+            max-width: 950px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 30px rgba(138, 43, 226, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .browser-bar {
+            height: 40px;
+            background: rgba(10, 10, 15, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .address-bar {
+            flex-grow: 1;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            height: 24px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .arena {
+            height: 420px;
+            position: relative;
+            display: flex;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .arena-half {
+            width: 50%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px;
+            transition: background 1.2s ease, box-shadow 1.2s ease;
+            overflow: hidden;
+        }
+
+        .arena-half::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            z-index: 1;
+        }
+
+        .left-half {
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            background: radial-gradient(circle at 30% 50%, #151528 0%, #0d0d1a 100%);
+        }
+
+        .right-half {
+            background: radial-gradient(circle at 70% 50%, #18152c 0%, #0d0d1a 100%);
+        }
+
+        /* Particles container */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Themes */
+        /* WATER THEME */
+        .theme-water {
+            background: radial-gradient(circle at center, #0d385a 0%, #041220 100%) !important;
+            box-shadow: inset 0 0 40px rgba(51, 153, 255, 0.2);
+        }
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 0 5px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 50%;
+            animation: floatUp 6s infinite ease-in;
+            bottom: -30px;
+        }
+        .fish {
+            position: absolute;
+            color: rgba(51, 153, 255, 0.25);
+            font-size: 1.2rem;
+            animation: swimLeftRight 12s infinite linear;
+            pointer-events: none;
+        }
+
+        /* GRASS THEME */
+        .theme-grass {
+            background: radial-gradient(circle at center, #1b4d3e 0%, #071a15 100%) !important;
+            box-shadow: inset 0 0 40px rgba(46, 196, 182, 0.2);
+        }
+        .leaf {
+            position: absolute;
+            color: rgba(46, 196, 182, 0.3);
+            font-size: 1.5rem;
+            animation: fallRotate 8s infinite linear;
+            top: -30px;
+        }
+
+        /* FIRE THEME */
+        .theme-fire {
+            background: radial-gradient(circle at center, #6a1a1a 0%, #1a0505 100%) !important;
+            box-shadow: inset 0 0 40px rgba(255, 77, 77, 0.25);
+        }
+        .ember {
+            position: absolute;
+            background: linear-gradient(135deg, #ff9f1c, #ff4d4d);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 77, 77, 0.8);
+            animation: emberRise 5s infinite ease-out;
+            bottom: -20px;
+        }
+        .lava-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background: linear-gradient(0deg, rgba(255, 77, 77, 0.2) 0%, transparent 100%);
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        /* ELECTRIC THEME */
+        .theme-electric {
+            background: radial-gradient(circle at center, #524719 0%, #151204 100%) !important;
+            box-shadow: inset 0 0 40px rgba(255, 209, 102, 0.2);
+        }
+        .spark {
+            position: absolute;
+            width: 2px;
+            height: 10px;
+            background: #ffd166;
+            box-shadow: 0 0 8px #ffd166;
+            animation: sparkFlash 1.5s infinite linear;
+        }
+
+        /* PSYCHIC THEME */
+        .theme-psychic {
+            background: radial-gradient(circle at center, #50123c 0%, #170312 100%) !important;
+            box-shadow: inset 0 0 40px rgba(255, 0, 127, 0.2);
+        }
+        .cosmos-star {
+            position: absolute;
+            color: rgba(255, 0, 127, 0.4);
+            font-size: 0.6rem;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        /* Cards styling */
+        .pokemon-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 16px;
+            width: 260px;
+            backdrop-filter: blur(5px);
+            z-index: 2;
+            transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .left-card {
+            align-self: flex-start;
+            border-left: 4px solid var(--primary);
+        }
+
+        .right-card {
+            align-self: flex-end;
+            border-right: 4px solid var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .card-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .type-badge {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .power, .power2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary), #8a2be2);
+            padding: 4px 10px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(41, 163, 239, 0.3);
+        }
+
+        /* Health bar */
+        .hp-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .hp-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            border-radius: 3px;
+            transition: width 0.6s cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        /* Pokemon graphics */
+        .pokemon-sprite-container {
+            position: absolute;
+            z-index: 2;
+            pointer-events: none;
+            transition: transform 0.3s ease, filter 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .top-pokemon {
+            top: 20%;
+            right: 12%;
+            transform: scale(0.9);
+        }
+
+        .bottom-pokemon {
+            bottom: 15%;
+            left: 10%;
+            transform: scale(1.1);
+        }
+
+        .top-pokemon img {
+            width: 180px;
+            height: 180px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+            transition: all 0.5s;
+        }
+
+        .bottom-pokemon img {
+            width: 250px;
+            height: 250px;
+            transform: scaleX(-1);
+            filter: drop-shadow(0 15px 20px rgba(0,0,0,0.6));
+            transition: all 0.5s;
+        }
+
+        /* Animation classes for clashing */
+        .slide-in-left {
+            animation: slideInLeft 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .attack-left {
+            animation: attackLeft 0.5s ease;
+        }
+
+        .attack-right {
+            animation: attackRight 0.5s ease;
+        }
+
+        .shake {
+            animation: screenShake 0.4s linear;
+        }
+
+        .faint {
+            filter: grayscale(1) brightness(0.3) contrast(0.8);
+            transform: translateY(20px) scale(0.9) !important;
+            opacity: 0.5;
+        }
+
+        .vs-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 70px;
+            height: 70px;
+            background: rgba(10, 10, 18, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 8px var(--primary);
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(41, 163, 239, 0.4), inset 0 0 10px rgba(255,255,255,0.05);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .vs-badge.pulse {
+            transform: translate(-50%, -50%) scale(1.25);
+            border-color: var(--primary);
+            box-shadow: 0 0 35px var(--primary);
+        }
+
+        /* Bottom section layout */
+        .bottom-section {
+            padding: 25px;
+            background: rgba(10, 10, 16, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .log-title i {
+            color: var(--primary);
+        }
+
+        .log-window {
+            height: 120px;
+            background: rgba(5, 5, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            animation: fadeIn 0.3s ease forwards;
+            border-left: 3px solid rgba(255, 255, 255, 0.15);
+            padding-left: 8px;
+        }
+
+        .log-entry.system { border-color: var(--primary); color: #bde0fe; }
+        .log-entry.fight { border-color: #f77f00; }
+        .log-entry.damage1 { border-color: var(--fire-color); }
+        .log-entry.damage2 { border-color: var(--water-color); }
+        .log-entry.winner { 
+            border-color: #ffd166; 
+            font-weight: 800; 
+            color: #ffd166; 
+            background: rgba(255, 209, 102, 0.05);
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        /* Custom scrollbar */
+        .log-window::-webkit-scrollbar {
+            width: 6px;
+        }
+        .log-window::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        .log-window::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        .log-window::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Button Styling */
+        .action-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, #8a2be2 100%);
+            border: none;
+            outline: none;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 14px 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.35), 0 0 15px rgba(41, 163, 239, 0.2);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(138, 43, 226, 0.5), 0 0 25px rgba(41, 163, 239, 0.4);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            background: #252538;
+            color: #5d5d7a;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button:disabled i {
+            animation: spin 1s infinite linear;
+        }
+
+        /* Audio controls info */
+        .audio-hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Animations declarations */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.6);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% {
+                transform: translateY(-450px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes swimLeftRight {
+            0% {
+                left: -40px;
+                transform: scaleX(1) translateY(0);
+            }
+            48% {
+                transform: scaleX(1) translateY(-10px);
+            }
+            50% {
+                left: calc(100% + 20px);
+                transform: scaleX(-1) translateY(-10px);
+            }
+            98% {
+                transform: scaleX(-1) translateY(0);
+            }
+            100% {
+                left: -40px;
+                transform: scaleX(1) translateY(0);
+            }
+        }
+
+        @keyframes fallRotate {
+            0% {
+                top: -30px;
+                transform: translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% {
+                top: 450px;
+                transform: translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes emberRise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translateY(-450px) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes sparkFlash {
+            0%, 100% { opacity: 0; transform: scale(0.2); }
+            50% { opacity: 1; transform: scale(1.5) rotate(45deg); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-300px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(300px) scaleX(-1);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) scaleX(-1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes attackLeft {
+            0% { transform: translateX(0) scale(1.1); }
+            30% { transform: translateX(70px) scale(1.15) rotate(10deg); }
+            100% { transform: translateX(0) scale(1.1); }
+        }
+
+        @keyframes attackRight {
+            0% { transform: translateX(0) scaleX(-1) scale(1.1); }
+            30% { transform: translateX(-70px) scaleX(-1) scale(1.15) rotate(-10deg); }
+            100% { transform: translateX(0) scaleX(-1) scale(1.1); }
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-10px, 8px); }
+            30% { transform: translate(12px, -8px); }
+            50% { transform: translate(-12px, 5px); }
+            70% { transform: translate(8px, -5px); }
+            90% { transform: translate(-5px, 2px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media(max-width: 768px) {
+            .arena {
+                height: 480px;
+                flex-direction: column;
+            }
+            .arena-half {
+                width: 100%;
+                height: 50%;
+                padding: 15px;
+            }
+            .left-half {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+            .pokemon-card {
+                width: 200px;
+                padding: 10px;
+            }
+            .top-pokemon {
+                top: 55%;
+                right: 5%;
+            }
+            .top-pokemon img {
+                width: 120px;
+                height: 120px;
+            }
+            .bottom-pokemon {
+                bottom: 55%;
+                left: 5%;
+            }
+            .bottom-pokemon img {
+                width: 140px;
+                height: 140px;
+            }
+            .vs-badge {
+                width: 50px;
+                height: 50px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1><span>PokeClash</span> Arena</h1>
+
+    <div class="window">
+        <div class="browser-bar">
+            <div class="dots">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+            </div>
+            <div class="address-bar">https://pokeclash.io/battle-arena</div>
+        </div>
+
+        <div class="arena" id="arena">
+            
+            <!-- Left Side / Player 1 -->
+            <div id="leftSide" class="arena-half left-half">
+                <div id="leftParticles" class="particles"></div>
+                
+                <div class="pokemon-card left-card" id="card1" style="opacity: 0;">
+                    <div class="card-header">
+                        <h2 id="name1">Pokemon 1</h2>
+                        <span class="type-badge" id="type1-badge" style="background: var(--neutral-color)">Normal</span>
+                    </div>
+                    <div>
+                        <span class="power" id="power1">Power: --</span>
+                    </div>
+                    <div class="hp-bar-container">
+                        <div class="hp-bar" id="hp1"></div>
+                    </div>
+                </div>
+
+                <div class="pokemon-sprite-container bottom-pokemon">
+                    <img id="img1" style="opacity: 0;">
+                </div>
+            </div>
+
+            <!-- VS Badge -->
+            <div class="vs-badge" id="vs-badge">VS</div>
+
+            <!-- Right Side / Player 2 -->
+            <div id="rightSide" class="arena-half right-half">
+                <div id="rightParticles" class="particles"></div>
+
+                <div class="pokemon-card right-card" id="card2" style="opacity: 0;">
+                    <div class="card-header">
+                        <h2 id="name2">Pokemon 2</h2>
+                        <span class="type-badge" id="type2-badge" style="background: var(--neutral-color)">Normal</span>
+                    </div>
+                    <div>
+                        <span class="power2" id="power2">Power: --</span>
+                    </div>
+                    <div class="hp-bar-container">
+                        <div class="hp-bar" id="hp2"></div>
+                    </div>
+                </div>
+
+                <div class="pokemon-sprite-container top-pokemon">
+                    <img id="img2" style="opacity: 0;">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="bottom-section">
+            <div class="log-header">
+                <div class="log-title"><i class="fa-solid fa-gamepad"></i> Battle Log</div>
+            </div>
+
+            <div class="log" id="log">
+                <!-- Retro-designed initial screen -->
+                <div class="log-window" id="logWindow">
+                    <div class="log-entry system">Welcome to the PokeClash Arena! Click "Start Battle!" to call random combatants.</div>
+                </div>
+            </div>
+
+            <div class="action-container">
+                <button onclick="battle()" id="battleBtn">
+                    <i class="fa-solid fa-bolt-lightning"></i> <span>Start Battle!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="audio-hint">
+        <i class="fa-solid fa-volume-high"></i> Dynamic sound effects synthesized live in your browser
+    </div>
+
+    <!-- Confetti layer -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        // --- Web Audio Synth Helper ---
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playBeep() {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1000, this.ctx.currentTime + 0.08);
+                
+                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            }
+
+            playHit() {
+                this.init();
+                // Noise buffer for punchy sound
+                const bufferSize = this.ctx.sampleRate * 0.15;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noiseNode = this.ctx.createBufferSource();
+                noiseNode.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(400, this.ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.15);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
+
+                noiseNode.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                noiseNode.start();
+            }
+
+            playVictory() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50]; // C Major arpeggio
+                
+                notes.forEach((freq, index) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + index * 0.1);
+                    
+                    gain.gain.setValueAtTime(0.06, now + index * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.1 + 0.25);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + index * 0.1);
+                    osc.stop(now + index * 0.1 + 0.3);
+                });
+            }
+        }
+
+        const synth = new SoundEngine();
+
+        // --- Type Mappings & Color Tokens ---
+        const typeConfig = {
+            water: { theme: 'theme-water', color: '#3399ff', icon: 'fa-droplet' },
+            ice: { theme: 'theme-water', color: '#86e3ce', icon: 'fa-snowflake' },
+            grass: { theme: 'theme-grass', color: '#2ec4b6', icon: 'fa-seedling' },
+            bug: { theme: 'theme-grass', color: '#8ac926', icon: 'fa-bug' },
+            fire: { theme: 'theme-fire', color: '#ff4d4d', icon: 'fa-fire' },
+            dragon: { theme: 'theme-fire', color: '#ff5400', icon: 'fa-dragon' },
+            electric: { theme: 'theme-electric', color: '#ffd166', icon: 'fa-bolt' },
+            psychic: { theme: 'theme-psychic', color: '#ff007f', icon: 'fa-wand-magic-sparkles' },
+            ghost: { theme: 'theme-psychic', color: '#9d4edd', icon: 'fa-ghost' },
+            fairy: { theme: 'theme-psychic', color: '#ff85a1', icon: 'fa-face-laugh-beam' },
+            default: { theme: '', color: '#a8dadc', icon: 'fa-shield' }
+        };
+
+        function getTypeInfo(type) {
+            return typeConfig[type] || typeConfig['default'];
+        }
+
+        // --- Dynamic Ambient Particle Generator ---
+        function clearParticles(container) {
+            container.innerHTML = '';
+        }
+
+        function generateParticles(container, type) {
+            clearParticles(container);
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            
+            if (type === 'water' || type === 'ice') {
+                // Spawn bubbles
+                for (let i = 0; i < 15; i++) {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    const size = Math.random() * 12 + 6;
+                    bubble.style.width = `${size}px`;
+                    bubble.style.height = `${size}px`;
+                    bubble.style.left = `${Math.random() * 90}%`;
+                    bubble.style.animationDelay = `${Math.random() * 5}s`;
+                    bubble.style.animationDuration = `${Math.random() * 4 + 4}s`;
+                    container.appendChild(bubble);
+                }
+                // Spawn a cute fish silhouette swimming
+                const fish = document.createElement('div');
+                fish.className = 'fish';
+                fish.innerHTML = '<i class="fa-solid fa-fish"></i>';
+                fish.style.top = `${Math.random() * 50 + 20}%`;
+                fish.style.animationDelay = `${Math.random() * 2}s`;
+                container.appendChild(fish);
+            } 
+            else if (type === 'grass' || type === 'bug') {
+                // Spawn leaves
+                for (let i = 0; i < 12; i++) {
+                    const leaf = document.createElement('div');
+                    leaf.className = 'leaf';
+                    leaf.innerHTML = '<i class="fa-solid fa-leaf"></i>';
+                    leaf.style.left = `${Math.random() * 95}%`;
+                    leaf.style.animationDelay = `${Math.random() * 6}s`;
+                    leaf.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                    container.appendChild(leaf);
+                }
+            } 
+            else if (type === 'fire' || type === 'dragon') {
+                // Spawn embers
+                for (let i = 0; i < 20; i++) {
+                    const ember = document.createElement('div');
+                    ember.className = 'ember';
+                    const size = Math.random() * 6 + 3;
+                    ember.style.width = `${size}px`;
+                    ember.style.height = `${size}px`;
+                    ember.style.left = `${Math.random() * 90}%`;
+                    ember.style.animationDelay = `${Math.random() * 4}s`;
+                    ember.style.animationDuration = `${Math.random() * 3 + 3}s`;
+                    container.appendChild(ember);
+                }
+                const lava = document.createElement('div');
+                lava.className = 'lava-wave';
+                container.appendChild(lava);
+            } 
+            else if (type === 'electric') {
+                // Spawn sparks
+                for (let i = 0; i < 15; i++) {
+                    const spark = document.createElement('div');
+                    spark.className = 'spark';
+                    spark.style.left = `${Math.random() * 90}%`;
+                    spark.style.top = `${Math.random() * 80 + 10}%`;
+                    spark.style.animationDelay = `${Math.random() * 1.5}s`;
+                    container.appendChild(spark);
+                }
+            }
+            else if (type === 'psychic' || type === 'ghost' || type === 'fairy') {
+                // Twinkling stars
+                for (let i = 0; i < 20; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'cosmos-star';
+                    star.innerHTML = '<i class="fa-solid fa-star"></i>';
+                    star.style.left = `${Math.random() * 95}%`;
+                    star.style.top = `${Math.random() * 90}%`;
+                    star.style.animationDelay = `${Math.random() * 3}s`;
+                    star.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                    container.appendChild(star);
+                }
+            }
+        }
+
+        // --- Confetti System ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confetti = [];
+        let confettiActive = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class ConfettiParticle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height - 20;
+                this.size = Math.random() * 8 + 6;
+                this.color = `hsl(${Math.random() * 360}, 90%, 60%)`;
+                this.speedX = Math.random() * 4 - 2;
+                this.speedY = Math.random() * 3 + 4;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 4 - 2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function triggerConfetti() {
+            confetti = [];
+            for (let i = 0; i < 100; i++) {
+                confetti.push(new ConfettiParticle());
+            }
+            confettiActive = true;
+            animateConfetti();
+            setTimeout(() => { confettiActive = false; }, 4000);
+        }
+
+        function animateConfetti() {
+            if (!confettiActive && confetti.length === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            confetti.forEach((p, idx) => {
+                p.update();
+                p.draw();
+                // Filter out out-of-screen if not active
+                if (!confettiActive && p.y < 0) {
+                    confetti.splice(idx, 1);
+                }
+            });
+
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // --- Battle Log Helper ---
+        const logWindow = document.getElementById('logWindow');
+        function addLog(message, type = 'system') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.innerHTML = message;
+            logWindow.appendChild(entry);
+            logWindow.scrollTop = logWindow.scrollHeight;
+        }
+
+        function clearLog() {
+            logWindow.innerHTML = '';
+        }
+
+        // --- Core Battle Logic ---
+        async function battle() {
+            synth.init();
+            synth.playBeep();
+
+            const battleBtn = document.getElementById('battleBtn');
+            battleBtn.disabled = true;
+            battleBtn.querySelector('span').innerText = 'Searching...';
+            battleBtn.querySelector('i').className = 'fa-solid fa-spinner';
+
+            clearLog();
+            addLog("📡 Accessing PokeAPI database... searching for Gen 1 combatants.", "system");
+
+            // Reset UI
+            document.getElementById('card1').style.opacity = '0';
+            document.getElementById('card2').style.opacity = '0';
+            document.getElementById('img1').style.opacity = '0';
+            document.getElementById('img2').style.opacity = '0';
+            document.getElementById('img1').className = '';
+            document.getElementById('img2').className = '';
+            document.getElementById('hp1').style.width = '100%';
+            document.getElementById('hp2').style.width = '100%';
+
+            // Reset theme classes
+            const leftSide = document.getElementById('leftSide');
+            const rightSide = document.getElementById('rightSide');
+            leftSide.className = 'arena-half left-half';
+            rightSide.className = 'arena-half right-half';
+            clearParticles(document.getElementById('leftParticles'));
+            clearParticles(document.getElementById('rightParticles'));
+
+            try {
+                // Fetch random IDs
+                let id1 = Math.floor(Math.random() * 151) + 1;
+                let id2 = Math.floor(Math.random() * 151) + 1;
+
+                while (id1 === id2) {
+                    id2 = Math.floor(Math.random() * 151) + 1;
+                }
+
+                // Fetch Pokemon details
+                const [res1, res2] = await Promise.all([
+                    fetch(`https://pokeapi.co/api/v2/pokemon/${id1}`),
+                    fetch(`https://pokeapi.co/api/v2/pokemon/${id2}`)
+                ]);
+
+                const p1 = await res1.json();
+                const p2 = await res2.json();
+
+                const name1Formatted = p1.name.charAt(0).toUpperCase() + p1.name.slice(1);
+                const name2Formatted = p2.name.charAt(0).toUpperCase() + p2.name.slice(1);
+
+                const type1 = p1.types[0].type.name;
+                const type2 = p2.types[0].type.name;
+
+                const tInfo1 = getTypeInfo(type1);
+                const tInfo2 = getTypeInfo(type2);
+
+                // Set Names & Stats
+                document.getElementById("name1").innerText = name1Formatted;
+                document.getElementById("name2").innerText = name2Formatted;
+                document.getElementById("power1").innerText = "Power: " + p1.base_experience;
+                document.getElementById("power2").innerText = "Power: " + p2.base_experience;
+
+                // Type Badges
+                const badge1 = document.getElementById('type1-badge');
+                const badge2 = document.getElementById('type2-badge');
+                badge1.innerText = type1;
+                badge1.style.background = tInfo1.color;
+                badge2.innerText = type2;
+                badge2.style.background = tInfo2.color;
+
+                // Apply Dynamic Themes & Particles
+                if (tInfo1.theme) leftSide.classList.add(tInfo1.theme);
+                if (tInfo2.theme) rightSide.classList.add(tInfo2.theme);
+                generateParticles(document.getElementById('leftParticles'), type1);
+                generateParticles(document.getElementById('rightParticles'), type2);
+
+                // Display Images
+                const img1 = document.getElementById("img1");
+                const img2 = document.getElementById("img2");
+                img1.src = p1.sprites.other["official-artwork"].front_default;
+                img2.src = p2.sprites.other["official-artwork"].front_default;
+
+                // Intro Sequence
+                await new Promise(r => setTimeout(r, 400));
+                
+                // Show cards & sprites
+                document.getElementById('card1').style.opacity = '1';
+                img1.style.opacity = '1';
+                img1.parentElement.classList.add('slide-in-left');
+                addLog(`🔴 Player 1 summoned <b>${name1Formatted}</b>! (Type: <span style="color: ${tInfo1.color}">${type1.toUpperCase()}</span>)`, "system");
+                synth.playBeep();
+
+                await new Promise(r => setTimeout(r, 600));
+
+                document.getElementById('card2').style.opacity = '1';
+                img2.style.opacity = '1';
+                img2.parentElement.classList.add('slide-in-right');
+                addLog(`🔵 Player 2 summoned <b>${name2Formatted}</b>! (Type: <span style="color: ${tInfo2.color}">${type2.toUpperCase()}</span>)`, "system");
+                synth.playBeep();
+
+                await new Promise(r => setTimeout(r, 800));
+
+                // Clean up animation classes
+                img1.parentElement.classList.remove('slide-in-left');
+                img2.parentElement.classList.remove('slide-in-right');
+
+                // Battle Simulation Sequence
+                addLog("⚔️ <b>BATTLE BEGINS!</b> ⚔️", "fight");
+                
+                // Pulse the VS badge
+                const vsBadge = document.getElementById('vs-badge');
+                vsBadge.classList.add('pulse');
+                await new Promise(r => setTimeout(r, 400));
+                vsBadge.classList.remove('pulse');
+
+                // We calculate battle steps
+                const exp1 = p1.base_experience || 100;
+                const exp2 = p2.base_experience || 100;
+
+                // Simulate 3 rounds of hits leading to final result
+                const totalHP1 = 100;
+                const totalHP2 = 100;
+                let currentHP1 = 100;
+                let currentHP2 = 100;
+
+                // Round 1
+                await new Promise(r => setTimeout(r, 600));
+                img1.parentElement.classList.add('attack-left');
+                synth.playHit();
+                document.getElementById('arena').classList.add('shake');
+                
+                const damageTo2_R1 = Math.round(exp1 * 0.3);
+                currentHP2 = Math.max(0, currentHP2 - 30);
+                document.getElementById('hp2').style.width = `${currentHP2}%`;
+                
+                addLog(`⚡ <b>${name1Formatted}</b> strikes! Deals solid damage to <b>${name2Formatted}</b>.`, "damage1");
+                
+                setTimeout(() => {
+                    img1.parentElement.classList.remove('attack-left');
+                    document.getElementById('arena').classList.remove('shake');
+                }, 400);
+
+                // Round 2
+                await new Promise(r => setTimeout(r, 800));
+                img2.parentElement.classList.add('attack-right');
+                synth.playHit();
+                document.getElementById('arena').classList.add('shake');
+
+                const damageTo1_R2 = Math.round(exp2 * 0.3);
+                currentHP1 = Math.max(0, currentHP1 - 30);
+                document.getElementById('hp1').style.width = `${currentHP1}%`;
+
+                addLog(`⚡ <b>${name2Formatted}</b> counters with a fierce strike!`, "damage2");
+
+                setTimeout(() => {
+                    img2.parentElement.classList.remove('attack-right');
+                    document.getElementById('arena').classList.remove('shake');
+                }, 400);
+
+                // Final Round
+                await new Promise(r => setTimeout(r, 850));
+
+                let winner;
+                let finalWinnerName = "";
+
+                if (exp1 > exp2) {
+                    // P1 wins: P1 hits, P2 faints
+                    img1.parentElement.classList.add('attack-left');
+                    synth.playHit();
+                    document.getElementById('arena').classList.add('shake');
+
+                    currentHP2 = 0;
+                    document.getElementById('hp2').style.width = '0%';
+                    img2.classList.add('faint');
+                    
+                    finalWinnerName = name1Formatted;
+                    winner = p1.name;
+
+                    addLog(`🔥 <b>${name1Formatted}</b> unleashes a final decisive move! <b>${name2Formatted}</b> fainted.`, "damage1");
+
+                    setTimeout(() => {
+                        img1.parentElement.classList.remove('attack-left');
+                        document.getElementById('arena').classList.remove('shake');
+                    }, 400);
+                } 
+                else if (exp2 > exp1) {
+                    // P2 wins: P2 hits, P1 faints
+                    img2.parentElement.classList.add('attack-right');
+                    synth.playHit();
+                    document.getElementById('arena').classList.add('shake');
+
+                    currentHP1 = 0;
+                    document.getElementById('hp1').style.width = '0%';
+                    img1.classList.add('faint');
+
+                    finalWinnerName = name2Formatted;
+                    winner = p2.name;
+
+                    addLog(`🔥 <b>${name2Formatted}</b> breaks through with ultimate power! <b>${name1Formatted}</b> fainted.`, "damage2");
+
+                    setTimeout(() => {
+                        img2.parentElement.classList.remove('attack-right');
+                        document.getElementById('arena').classList.remove('shake');
+                    }, 400);
+                } 
+                else {
+                    // Draw: Both hit each other, double knockout!
+                    img1.parentElement.classList.add('attack-left');
+                    img2.parentElement.classList.add('attack-right');
+                    synth.playHit();
+                    document.getElementById('arena').classList.add('shake');
+
+                    currentHP1 = 0;
+                    currentHP2 = 0;
+                    document.getElementById('hp1').style.width = '0%';
+                    document.getElementById('hp2').style.width = '0%';
+                    img1.classList.add('faint');
+                    img2.classList.add('faint');
+
+                    winner = "No one! It's a Draw";
+
+                    addLog(`💥 Double Knockout! Both <b>${name1Formatted}</b> and <b>${name2Formatted}</b> collapsed simultaneously.`, "fight");
+
+                    setTimeout(() => {
+                        img1.parentElement.classList.remove('attack-left');
+                        img2.parentElement.classList.remove('attack-right');
+                        document.getElementById('arena').classList.remove('shake');
+                    }, 400);
+                }
+
+                await new Promise(r => setTimeout(r, 600));
+
+                // Announce Winner
+                if (winner === "No one! It's a Draw") {
+                    addLog(`⚖️ Match Result: <b>DRAW</b>! The combatants are perfectly matched!`, "winner");
+                } else {
+                    addLog(`🏆 <b>${finalWinnerName.toUpperCase()}</b> is victorious! Winner Base Experience: ${Math.max(exp1, exp2)}`, "winner");
+                    synth.playVictory();
+                    triggerConfetti();
+                }
+
+            } catch (err) {
+                console.error(err);
+                addLog("❌ Error: Failed to summon Pokémon from the database. Check your internet connection.", "system");
+            } finally {
+                battleBtn.disabled = false;
+                battleBtn.querySelector('span').innerText = 'Start Battle!';
+                battleBtn.querySelector('i').className = 'fa-solid fa-bolt-lightning';
+            }
+        }
+    </script>
+</body>
+</html>
